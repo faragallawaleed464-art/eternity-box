@@ -1,0 +1,22 @@
+# Kamtary AI - Python 3.12 dependencies
+# Install with:  pip install -r requirements.txt
+
+# --- Image processing ---
+opencv-python>=4.10        # read/resize images, color analysis (HSV for hibiscus indicator)
+numpy>=1.26,<2.2           # arrays; pinned below 2.2 for TensorFlow compatibility
+pillow>=10.0               # simple image loading/saving helper
+
+# --- Machine learning (used in later steps, not yet) ---
+tensorflow>=2.16,<2.19     # first TF line with Python 3.12 support on Windows
+scikit-learn>=1.4          # train/test split, metrics (accuracy, MAE for shelf life)
+
+# --- Data handling ---
+pandas>=2.2                # sensor logs (timestamp, temperature, humidity) as CSV tables
+
+# --- Dashboard ---
+streamlit>=1.38            # web dashboard to view images, sensor data, predictions
+matplotlib>=3.8            # plots of temperature/humidity over time
+
+# --- ESP32 communication (later steps) ---
+requests>=2.31             # fetch images/readings from the ESP32 over Wi-Fi (HTTP)
+pyserial>=3.5              # photos/readings over the USB cable (a copy is in vendor/)
