@@ -22,8 +22,7 @@ def show_result(data: bytes) -> None:
     answer = check_photo(data)
     with right:
         if answer.problem:
-            ui.result_card(None)
-            st.caption(answer.problem)
+            ui.problem_card(answer.problem)
             return
         ui.result_card(answer.label, answer.rejected)
         with st.expander("Details"):

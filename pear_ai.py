@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from pear_analysis import analyze_pear
+from photo_check import photo_problem, shrink
 
 FEATURES = ["mean_hue_deg", "mean_saturation_pct", "mean_value_pct", "std_value_pct", "spot_area_pct"]
 
@@ -37,12 +38,16 @@ def check_photo(data: bytes) -> Answer:
     image = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR) if data else None
     if image is None:
         return Answer(problem="This file is not a photo.")
+    image = shrink(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
     try:
-        found = analyze_pear(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
+        found = analyze_pear(image)
     except ValueError as e:
         return Answer(problem=f"The photo could not be checked: {e}")
     if not found.fruit_found:
         return Answer(problem="No pear could be separated from the background.")
+    problem = photo_problem(image, found.fruit_mask)
+    if problem:
+        return Answer(problem=problem)
     s = found.stats
     x = np.array([s.mean_hue_deg, s.mean_saturation_pct, s.mean_value_pct, s.std_value_pct,
                   found.spot_area_pct], float)
