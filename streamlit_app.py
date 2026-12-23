@@ -1,6 +1,7 @@
 """Eternity Box: the online page for judges and visitors.
 
-Works without the laptop or the box: take a photo of a pear and see its state.
+Take a photo of a pear with the phone and see its state. This works without the
+laptop or the box. The box camera also works while the laptop is online.
 Photos are checked in memory and are not saved.
 """
 import streamlit as st
@@ -8,6 +9,7 @@ import streamlit as st
 st.set_page_config(page_title="Eternity Box", page_icon="🍐", layout="wide")
 
 import ui  # noqa: E402
+from box_camera import take_box_photo  # noqa: E402
 from pear_ai import LIMIT, check_photo  # noqa: E402
 
 ui.apply_theme()
@@ -46,8 +48,32 @@ def home() -> None:
             ui.card(big, label)
 
 
+def box_camera() -> None:
+    st.caption("Takes a photo with the camera **inside the Eternity Box**. It takes about 10 seconds.")
+    if st.button("📦 Take a photo inside the box", type="primary", use_container_width=True):
+        with st.spinner("The box is taking the photo..."):
+            st.session_state["box"] = take_box_photo()
+    box = st.session_state.get("box")
+    if box is None:
+        return
+    if box.problem:
+        st.warning(box.problem, icon="📦")
+        return
+    left, right = st.columns(2)
+    with left:
+        ui.card("--" if box.temp is None else f"{box.temp:.1f} °C", "Temperature")
+    with right:
+        ui.card("--" if box.hum is None else f"{box.hum:.1f} %", "Humidity")
+    show_result(box.photo)
+
+
 def test_a_pear() -> None:
     ui.pill("🍐 Test a pear")
+    which = st.segmented_control("Camera", ["📱 Phone camera", "📦 Box camera"],
+                                 default="📱 Phone camera", required=True)
+    if which == "📦 Box camera":
+        box_camera()
+        return
     st.caption("Put **one pear on a plain white paper**, in good light and without strong shadows.")
     how = st.segmented_control("How", ["📷 Take a photo", "📁 Choose a photo"],
                                default="📷 Take a photo", required=True,
