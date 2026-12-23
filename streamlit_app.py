@@ -22,9 +22,12 @@ def show_result(data: bytes) -> None:
     answer = check_photo(data)
     with right:
         if answer.problem:
-            ui.problem_card(answer.problem)
+            ui.result_card(None)
+            st.caption(answer.problem)
             return
         ui.result_card(answer.label, answer.rejected)
+        if answer.hard:
+            st.caption("Tip: show the whole pear on a white paper for a better answer.")
         with st.expander("Details"):
             st.write(f"Closest training photo: **{answer.label}**")
             st.write(f"Distance: {answer.distance:.2f} (limit {LIMIT:.2f})")

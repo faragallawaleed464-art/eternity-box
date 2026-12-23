@@ -32,6 +32,7 @@ class Answer:
     rejected: bool = False
     distance: float | None = None
     problem: str | None = None
+    hard: bool = False            # cropped pear or busy background
 
 
 def check_photo(data: bytes) -> Answer:
@@ -45,12 +46,10 @@ def check_photo(data: bytes) -> Answer:
         return Answer(problem=f"The photo could not be checked: {e}")
     if not found.fruit_found:
         return Answer(problem="No pear could be separated from the background.")
-    problem = photo_problem(image, found.fruit_mask)
-    if problem:
-        return Answer(problem=problem)
+    hard = photo_problem(image, found.fruit_mask) is not None
     s = found.stats
     x = np.array([s.mean_hue_deg, s.mean_saturation_pct, s.mean_value_pct, s.std_value_pct,
                   found.spot_area_pct], float)
     distances = np.linalg.norm(_points - (x - _mean) / _std, axis=1)
     i = int(distances.argmin())
-    return Answer(str(_table["label"][i]), bool(distances[i] > LIMIT), float(distances[i]))
+    return Answer(str(_table["label"][i]), bool(distances[i] > LIMIT), float(distances[i]), hard=hard)

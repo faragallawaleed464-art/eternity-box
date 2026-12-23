@@ -174,16 +174,6 @@ _STATES = {
 }
 
 
-def problem_card(reason: str) -> None:
-    """The photo cannot be judged, and what to change."""
-    st.markdown(
-        '<div class="eb-result" style="background:#607d8b">'
-        '<div class="eb-emoji">📷</div><div class="eb-name">Take it again</div>'
-        f'<div class="eb-why">{html.escape(reason)}</div></div>',
-        unsafe_allow_html=True,
-    )
-
-
 def result_card(prediction: str | None, rejected: bool = False) -> None:
     """Big, simple result box. `prediction` is the model's class name."""
     if prediction is None:
