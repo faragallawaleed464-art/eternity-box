@@ -11,6 +11,7 @@ st.set_page_config(page_title="Eternity Box", page_icon="🍐", layout="wide")
 import ui  # noqa: E402
 from box_camera import take_box_photo  # noqa: E402
 from pear_ai import check_photo  # noqa: E402
+from phone_camera import phone_camera  # noqa: E402
 
 ui.apply_theme()
 ui.banner()
@@ -79,14 +80,13 @@ def test_a_pear() -> None:
                                default="📷 Take a photo", required=True,
                                label_visibility="collapsed")
     if how == "📷 Take a photo":
-        st.caption("Allow the camera, then use the small button on the picture to switch "
-                   "to the back camera.")
-        photo = st.camera_input("Take a photo of one pear", label_visibility="collapsed")
+        photo = phone_camera()
     else:
-        photo = st.file_uploader("Choose a photo", type=["jpg", "jpeg", "png"],
-                                 label_visibility="collapsed")
+        file = st.file_uploader("Choose a photo", type=["jpg", "jpeg", "png"],
+                                label_visibility="collapsed")
+        photo = file.getvalue() if file else None
     if photo is not None:
-        show_result(photo.getvalue())
+        show_result(photo)
 
 
 page = st.segmented_control("Page", ["🍐 Test a pear", "🏠 About"], default="🍐 Test a pear",
