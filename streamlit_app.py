@@ -10,7 +10,7 @@ st.set_page_config(page_title="Eternity Box", page_icon="🍐", layout="wide")
 
 import ui  # noqa: E402
 from box_camera import take_box_photo  # noqa: E402
-from pear_ai import LIMIT, check_photo  # noqa: E402
+from pear_ai import check_photo  # noqa: E402
 
 ui.apply_theme()
 ui.banner()
@@ -21,16 +21,14 @@ def show_result(data: bytes) -> None:
     left.image(data, width="stretch")
     answer = check_photo(data)
     with right:
-        if answer.problem:
+        if answer.label is None:
             ui.result_card(None)
             st.caption(answer.problem)
             return
-        ui.result_card(answer.label, answer.rejected)
-        if answer.hard:
-            st.caption("Tip: show the whole pear on a white paper for a better answer.")
+        ui.result_card(answer.label, not answer.sure)
         with st.expander("Details"):
-            st.write(f"Closest training photo: **{answer.label}**")
-            st.write(f"Distance: {answer.distance:.2f} (limit {LIMIT:.2f})")
+            for state, share in sorted(answer.chances.items(), key=lambda x: -x[1]):
+                st.progress(share, text=f"{state.capitalize()}: {share:.0%}")
 
 
 def home() -> None:

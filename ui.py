@@ -166,11 +166,8 @@ def card(big: str, label: str) -> None:
 
 # What each predicted state looks like on screen
 _STATES = {
-    "ripe":     ("✅", "Ripe",      "#2e7d32", "Ready to eat."),
-    "unripe":   ("🟢", "Unripe",    "#558b2f", "Needs more time to ripen."),
-    "overripe": ("🟠", "Overripe",  "#ef6c00", "Eat soon."),
-    "bruised":  ("🟤", "Bruised",   "#8d6e63", "Damaged spots were found."),
-    "rotten":   ("🔴", "Rotten",    "#c62828", "Signs of decay were found."),
+    "fresh":     ("✅", "Fresh",     "#2e7d32", "The skin looks healthy."),
+    "not fresh": ("🔴", "Not fresh", "#c62828", "Signs of decay were found."),
 }
 
 
@@ -192,4 +189,4 @@ def result_card(prediction: str | None, rejected: bool = False) -> None:
         f'<div class="eb-why">{html.escape(why)}</div></div>',
         unsafe_allow_html=True,
     )
-    st.caption("Demonstration AI model (KNN). Results are not a food-safety check.")
+    st.caption("Demonstration AI. Results are not a food-safety check.")
